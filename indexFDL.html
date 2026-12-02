@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCU PRACTICAL COPY SPACE</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+    <div id="toast" class="toast">Code Copied!</div>
+    <div class="container">
+        <div class="sidebar">
+            <h2>AI/ML Topics</h2>
+            <ul id="topicList">
+                <li data-topic="fanOnOff">1. Perceptron and MLP from Scratch </li>
+                <li data-topic="heater">2. Backpropagation and Optimization </li>
+                <li data-topic="astar">3. Activation Functions and Loss Landscapes </li>
+                <li data-topic="greedy">4. Convolutional Neural Networks (CNNs) </li>
+                <li data-topic="nqueens">5. Regularization — Dropout and Batch Normalization </li>
+                <li data-topic="inference">6. Recurrent Neural Networks (RNNs) and LSTM </li>
+                <li data-topic="govscheme">7. Autoencoders for Dimensionality Reduction </li>
+                <li data-topic="tictactoe">8. Variational Autoencoders (VAE) </li>
+                <li data-topic="fuzzyfan">9. Generative Adversarial Networks (GAN)</li>
+                <li data-topic="genetic">10. Transfer Learning and Deployment </li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <div class="welcome active" id="welcome">
+                <h1>PCU PRACTICAL FDL CODES </h1>
+                <p>Select a topic from the left sidebar to view the code examples</p>
+            </div>
+
+            <!-- Topic 1: Fan On/Off -->
+            <div class="code-section" id="fanOnOff">
+                <h1>Perceptron and MLP from Scratch </h1>
+                <p>Implement a single-layer perceptron and a 2-layer MLP using NumPy, train them on a toy dataset, and
+                    visualize their decision boundaries. </p>
+                <div class="code-wrapper">
+                    <pre><code>
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_moons
+
+X, y = make_moons(
+    n_samples=300,
+    noise=0.2,
+    random_state=42
+)
+
+y = y.reshape(-1, 1)
+
+def plot(pred_fn, title):
+
+    xx, yy = np.meshgrid(
+        np.linspace( X[:, 0].min() - 0.5, X[:, 0].max() + 0.5, 200 ),
+        np.linspace( X[:, 1].min() - 0.5, X[:, 1].max() + 0.5, 200 )
+    )
+
+    Z = pred_fn( np.c_[xx.ravel(), yy.ravel()] ).reshape(xx.shape)
+
+    plt.contourf( xx, yy, Z, alpha=0.3, cmap="Spectral" )
+
+    plt.scatter( X[:, 0], X[:, 1], c=y.ravel(), cmap="Spectral", edgecolors="k" )
+
+    plt.title(title)
+    plt.show()
+
+
+class Perceptron:
+
+    def fit(self, X, y, lr=0.1, epochs=1000):
+
+        self.w = np.zeros((X.shape[1], 1))
+        self.b = 0.0
+
+        for _ in range(epochs):
+            z = X @ self.w + self.b
+            e = ( 1 / (1 + np.exp(-z)) ) - y
+
+            self.w -= ( lr * (X.T @ e) / len(X) )
+            self.b -= ( lr * np.sum(e) / len(X) )
+
+    def predict(self, X):
+
+        z = X @ self.w + self.b
+        probability = 1 / (1 + np.exp(-z))
+
+        return ( probability >= 0.5 ).astype(int)
+
+
+# Train Perceptron
+
+p = Perceptron()
+p.fit(X, y)
+plot( p.predict, "Perceptron (Linear)" )
+
+class MLP:
+
+    def fit(self, X, y, hidden=8, lr=0.1, epochs=3000):
+
+        np.random.seed(42)
+
+        self.W1 = ( np.random.randn(X.shape[1], hidden) * 0.1 )
+        self.b1 = np.zeros((1, hidden))
+        self.W2 = ( np.random.randn(hidden, 1) * 0.1 )
+        self.b2 = np.zeros((1, 1))
+
+        # Training
+        for _ in range(epochs):
+
+            z1 = X @ self.W1 + self.b1
+            a1 = np.tanh(z1)
+            z2 = a1 @ self.W2 + self.b2
+            a2 = 1 / (1 + np.exp(-z2))
+
+            dz2 = a2 - y
+            dz1 = ( dz2 @ self.W2.T ) * (1 - a1 ** 2)
+           
+            self.W2 -= ( lr * (a1.T @ dz2) / len(X) )
+            self.b2 -= ( lr * np.sum( dz2, axis=0, keepdims=True ) / len(X) )
+            self.W1 -= ( lr * (X.T @ dz1) / len(X) )
+            self.b1 -= ( lr * np.sum( dz1, axis=0, keepdims=True ) / len(X) )
+
+    def predict(self, X):
+
+        z1 = X @ self.W1 + self.b1
+        a1 = np.tanh(z1)
+        z2 = a1 @ self.W2 + self.b2
+        probability = 1 / (1 + np.exp(-z2))
+
+        return ( probability >= 0.5 ).astype(int)
+
+
+# Train MLP
+
+mlp = MLP()
+mlp.fit(X, y)
+plot( mlp.predict, "2-Layer MLP (Non-Linear)" )
+
+
+</code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 2: Heater -->
+            <div class="code-section" id="heater">
+                <h1>Backpropagation and Optimization </h1>
+                <p>Code forward and backward passes for an MLP and experiment with SGD, Momentum, and Adam optimizers on
+                    MNIST. </p>
+                <div class="code-wrapper">
+                    <pre><code>
+import numpy as np
+import matplotlib.pyplot as plt
+from torchvision.datasets import MNIST
+
+
+tr = MNIST( "./data", train=True, download=True )
+te = MNIST( "./data", train=False, download=True )
+
+X_tr = ( tr.data.numpy() .reshape(-1, 784) / 255.0 )
+y_tr = np.eye(10)[tr.targets.numpy()]
+X_te = (te.data.numpy().reshape(-1, 784)/ 255.0)
+y_te = te.targets.numpy()
+
+class MLP:
+
+    def __init__(self, in_d=784, h_d=128, out_d=10):
+
+        self.P = {
+            "W1": np.random.randn(in_d, h_d) * np.sqrt(2 / in_d),
+            "b1": np.zeros((1, h_d)),
+            "W2": np.random.randn(h_d, out_d) * np.sqrt(2 / h_d),
+            "b2": np.zeros((1, out_d))
+        }
+
+    def forward(self, X):
+
+        self.z1 = ( X @ self.P["W1"] + self.P["b1"] )
+        self.a1 = np.maximum(0,self.z1)
+
+        z2 = ( self.a1 @ self.P["W2"] + self.P["b2"] )
+        ex = np.exp( z2 - np.max( z2, axis=1, keepdims=True ) )
+
+        self.a2 = ( ex / np.sum( ex, axis=1, keepdims=True ) )
+
+        return self.a2
+
+    def backward(self, X, Y):
+
+        m = len(X)
+
+        dz2 = self.a2 - Y
+        dW2 = ( self.a1.T @ dz2 ) / m
+        db2 = ( np.sum( dz2, axis=0, keepdims=True ) / m )
+
+        dz1 = ( dz2 @ self.P["W2"].T ) * (self.z1 > 0)
+        dW1 = ( X.T @ dz1 ) / m
+        db1 = ( np.sum( dz1, axis=0, keepdims=True ) / m )
+
+        return {
+            "W1": dW1,
+            "b1": db1,
+            "W2": dW2,
+            "b2": db2
+        }
+
+
+class SGD:
+
+    def __init__(self, lr=0.1):
+        self.lr = lr
+
+    def update(self, P, G):
+
+        for k in P:
+            P[k] -= self.lr * G[k]
+
+
+class Momentum:
+
+    def __init__(self, lr=0.01, b=0.9):
+
+        self.lr = lr
+        self.b = b
+        self.v = {}
+
+    def update(self, P, G):
+
+        if not self.v:
+            self.v = { k: np.zeros_like(p) for k, p in P.items() }
+
+        for k in P:
+            self.v[k] = ( self.b * self.v[k] + self.lr * G[k] )
+            P[k] -= self.v[k]
+
+
+class Adam:
+
+    def __init__( self, lr=0.001, b1=0.9, b2=0.999 ):
+        self.lr = lr
+        self.b1 = b1
+        self.b2 = b2
+        self.m = {}
+        self.v = {}
+        self.t = 0
+
+    def update(self, P, G):
+
+        if not self.m:
+            self.m = { k: np.zeros_like(p) for k, p in P.items() }
+            self.v = { k: np.zeros_like(p) for k, p in P.items() }
+
+        self.t += 1
+
+        for k in P:
+
+            self.m[k] = ( self.b1 * self.m[k] + (1 - self.b1) * G[k] )
+            self.v[k] = ( self.b2 * self.v[k] + (1 - self.b2) * (G[k] ** 2) )
+
+            m_hat = ( self.m[k] / (1 - self.b1 ** self.t) )
+            v_hat = ( self.v[k] / (1 - self.b2 ** self.t) )
+            P[k] -= ( self.lr * m_hat / (np.sqrt(v_hat) + 1e-8) )
+
+opts = { "SGD": SGD(), "Momentum": Momentum(), "Adam": Adam() }
+
+
+for name, opt in opts.items():
+
+    model = MLP()
+    losses = []
+
+    for epoch in range(5):
+
+        idx = np.random.permutation( len(X_tr) )
+
+        X_s = X_tr[idx]
+        Y_s = y_tr[idx]
+
+        epoch_loss = 0
+
+        for i in range( 0, len(X_tr), 128 ):
+
+            xb = X_s[i:i + 128]
+            yb = Y_s[i:i + 128]
+
+            preds = model.forward(xb)
+            epoch_loss += -np.mean( np.sum( yb * np.log( preds + 1e-8 ),axis=1))
+            grads = model.backward( xb, yb )
+            opt.update( model.P, grads )
+
+        losses.append( epoch_loss / (len(X_tr) // 128) )
+
+    acc = np.mean( np.argmax( model.forward(X_te), axis=1 ) == y_te ) * 100
+
+    print( f"{name} Acc: {acc:.2f}%" )
+
+    plt.plot( range(1, 6), losses, label=name )
+
+plt.xlabel("Epochs")
+plt.ylabel("Loss")
+plt.legend()
+plt.show()
+                </code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 3: A* Algorithm -->
+            <div class="code-section" id="astar">
+                <h1>Activation Functions and Loss Landscapes </h1>
+                <p>Compare Sigmoid, Tanh, ReLU, and Leaky ReLU in terms of training speed and convergence, and visualize
+                    loss surfaces for different activation functions. </p>
+                <div class="code-wrapper">
+                    <pre><code>
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_moons
+
+X, y = make_moons(
+    n_samples=400,
+    noise=0.2,
+    random_state=42
+)
+
+y = y.reshape(-1, 1)
+
+acts = {
+
+    "Sigmoid": (
+        lambda z:
+            1 / (1 + np.exp(-np.clip(z, -500, 500))),
+
+        lambda a:
+            a * (1 - a)
+    ),
+
+    "Tanh": (
+        lambda z:
+            np.tanh(z),
+
+        lambda a:
+            1 - a**2
+    ),
+
+    "ReLU": (
+        lambda z:
+            np.maximum(0, z),
+
+        lambda a:
+            (a > 0).astype(float)
+    ),
+
+    "Leaky ReLU": (
+        lambda z:
+            np.where(
+                z > 0,
+                z,
+                0.01 * z
+            ),
+
+        lambda a:
+            np.where(
+                a > 0,
+                1.0,
+                0.01
+            )
+    )
+}
+
+
+class MLP:
+
+    def __init__(self, act_name):
+
+        np.random.seed(42)
+
+        self.act, self.d_act = acts[act_name]
+
+        # Input Layer -> Hidden Layer
+        self.W1 = (
+            np.random.randn(2, 16)
+            * np.sqrt(2 / 2)
+        )
+
+        self.b1 = np.zeros((1, 16))
+
+        # Hidden Layer -> Output Layer
+        self.W2 = (
+            np.random.randn(16, 1)
+            * np.sqrt(2 / 16)
+        )
+
+        self.b2 = np.zeros((1, 1))
+
+    def train(self, lr=0.05, epochs=300):
+
+        losses = []
+
+        for _ in range(epochs):
+
+            z1 = (
+                X @ self.W1
+                + self.b1
+            )
+
+            a1 = self.act(z1)
+
+            z2 = (
+                a1 @ self.W2
+                + self.b2
+            )
+
+            a2 = 1 / (
+                1 + np.exp(
+                    -np.clip(
+                        z2,
+                        -500,
+                        500
+                    )
+                )
+            )
+
+            loss = -np.mean(
+                y * np.log(a2 + 1e-8)
+                + (1 - y)
+                * np.log(1 - a2 + 1e-8)
+            )
+
+            losses.append(loss)
+
+            dz2 = a2 - y
+
+            dz1 = (
+                dz2 @ self.W2.T
+            ) * self.d_act(a1)
+
+            self.W2 -= (
+                lr
+                * (a1.T @ dz2)
+                / len(X)
+            )
+
+            self.b2 -= (
+                lr
+                * np.sum(
+                    dz2,
+                    axis=0,
+                    keepdims=True
+                )
+                / len(X)
+            )
+
+            self.W1 -= (
+                lr
+                * (X.T @ dz1)
+                / len(X)
+            )
+
+            self.b1 -= (
+                lr
+                * np.sum(
+                    dz1,
+                    axis=0,
+                    keepdims=True
+                )
+                / len(X)
+            )
+
+        return losses
+
+for name in acts:
+
+    losses = MLP(name).train()
+
+    plt.plot(
+        losses,
+        label=name
+    )
+
+plt.title("Convergence Speed")
+plt.xlabel("Epochs")
+plt.ylabel("Loss")
+plt.legend()
+plt.show()
+
+
+def plot_surface(act_name):
+
+    m = MLP(act_name)
+
+    # Random directions in weight space
+    v1 = np.random.randn(
+        *m.W1.shape
+    )
+
+    v2 = np.random.randn(
+        *m.W1.shape
+    )
+
+    grid = np.linspace(
+        -3,
+        3,
+        30
+    )
+
+    a, b = np.meshgrid(
+        grid,
+        grid
+    )
+
+    Z = np.zeros_like(a)
+
+    # Calculate loss for every point
+    # in the weight space
+
+    for i in range(30):
+
+        for j in range(30):
+
+            W1_temp = (
+                m.W1
+                + a[i, j] * v1
+                + b[i, j] * v2
+            )
+
+            a1 = m.act(
+                X @ W1_temp
+                + m.b1
+            )
+
+            z2 = (
+                a1 @ m.W2
+                + m.b2
+            )
+
+            a2 = 1 / (
+                1 + np.exp(
+                    -np.clip(
+                        z2,
+                        -500,
+                        500
+                    )
+                )
+            )
+
+            Z[i, j] = -np.mean(
+                y * np.log(a2 + 1e-8)
+                + (1 - y)
+                * np.log(1 - a2 + 1e-8)
+            )
+
+
+    fig = plt.figure(
+        figsize=(5, 4)
+    )
+
+    ax = fig.add_subplot(
+        111,
+        projection="3d"
+    )
+
+    ax.plot_surface(
+        a,
+        b,
+        Z,
+        cmap="viridis"
+    )
+
+    ax.set_title(
+        f"Loss Surface: {act_name}"
+    )
+
+    ax.set_xlabel("Direction 1")
+    ax.set_ylabel("Direction 2")
+    ax.set_zlabel("Loss")
+
+    plt.show()
+
+plot_surface("Sigmoid")
+plot_surface("ReLU") 
+                    </code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 4: Greedy BFS -->
+            <div class="code-section" id="greedy">
+                <h1>Convolutional Neural Networks (CNNs) </h1>
+                <p>Build a small CNN (Convolution → Pooling → Fully Connected) using PyTorch or TensorFlow, train and
+                    evaluate it on CIFAR-10, and plot training and validation curves.</p>
+                <div class="code-wrapper">
+                    <pre><code>
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torchvision
+import torchvision.transforms as T
+import matplotlib.pyplot as plt
+
+
+transform = T.Compose([
+    T.ToTensor(),
+    T.Normalize(
+        (0.5, 0.5, 0.5),
+        (0.5, 0.5, 0.5)
+    )
+])
+
+
+train_ds = torchvision.datasets.CIFAR10(
+    "./data",
+    train=True,
+    download=True,
+    transform=transform
+)
+
+val_ds = torchvision.datasets.CIFAR10(
+    "./data",
+    train=False,
+    download=True,
+    transform=transform
+)
+
+
+train_loader = torch.utils.data.DataLoader(
+    train_ds,
+    batch_size=64,
+    shuffle=True
+)
+
+val_loader = torch.utils.data.DataLoader(
+    val_ds,
+    batch_size=64,
+    shuffle=False
+)
+
+
+class SmallCNN(nn.Module):
+
+    def __init__(self):
+
+        super().__init__()
+
+        self.net = nn.Sequential(
+
+            # Input: 3 x 32 x 32
+            nn.Conv2d(
+                3,
+                16,
+                kernel_size=3,
+                padding=1
+            ),
+
+            # Output: 16 x 32 x 32
+            nn.ReLU(),
+
+            # Output: 16 x 16 x 16
+            nn.MaxPool2d(
+                2,
+                2
+            ),
+
+            nn.Flatten(),
+
+            # Fully Connected Layer 1
+            nn.Linear(
+                16 * 16 * 16,
+                128
+            ),
+
+            nn.ReLU(),
+
+            # Output Layer
+            # 10 classes
+            nn.Linear(
+                128,
+                10
+            )
+        )
+
+    def forward(self, x):
+
+        return self.net(x)
+
+
+device = (
+    "cuda"
+    if torch.cuda.is_available()
+    else "cpu"
+)
+
+model = SmallCNN().to(device)
+
+criterion = nn.CrossEntropyLoss()
+
+optimizer = optim.Adam(
+    model.parameters(),
+    lr=0.001
+)
+
+train_losses = []
+val_accs = []
+
+
+for epoch in range(5):
+
+    model.train()
+
+    running_loss = 0.0
+
+
+    for imgs, labels in train_loader:
+
+        imgs = imgs.to(device)
+        labels = labels.to(device)
+
+        # Clear previous gradients
+        optimizer.zero_grad()
+
+        # Forward Pass
+        outputs = model(imgs)
+
+        # Calculate Loss
+        loss = criterion(
+            outputs,
+            labels
+        )
+
+        # Backpropagation
+        loss.backward()
+
+        # Update Weights
+        optimizer.step()
+
+        running_loss += loss.item()
+
+    # Average training loss
+    train_loss = (
+        running_loss / len(train_loader)
+    )
+
+    train_losses.append(
+        train_loss
+    )
+
+    model.eval()
+
+    correct = 0
+    total = 0
+
+    with torch.no_grad():
+
+        for imgs, labels in val_loader:
+
+            imgs = imgs.to(device)
+            labels = labels.to(device)
+
+            # Forward Pass
+            outputs = model(imgs)
+
+            # Predicted Class
+            preds = outputs.argmax(
+                dim=1
+            )
+
+            correct += (
+                (preds == labels)
+                .sum()
+                .item()
+            )
+
+            total += labels.size(0)
+
+    # Validation Accuracy
+    val_acc = (
+        correct / total
+    ) * 100
+
+    val_accs.append(
+        val_acc
+    )
+
+    print(
+        f"Epoch {epoch + 1}/5 - "
+        f"Train Loss: {train_losses[-1]:.4f} | "
+        f"Val Acc: {val_acc:.2f}%"
+    )
+
+
+fig, ax1 = plt.subplots(
+    figsize=(7, 4)
+)
+
+
+# Training Loss
+ax1.plot(
+    range(1, 6),
+    train_losses,
+    "g-",
+    label="Train Loss"
+)
+
+ax1.set_xlabel(
+    "Epochs"
+)
+
+ax1.set_ylabel(
+    "Loss",
+    color="g"
+)
+
+
+# Second Y-axis for Accuracy
+ax2 = ax1.twinx()
+
+ax2.plot(
+    range(1, 6),
+    val_accs,
+    "b-",
+    label="Val Accuracy"
+)
+
+ax2.set_ylabel(
+    "Accuracy (%)",
+    color="b"
+)
+
+
+plt.title(
+    "CIFAR-10 Training & Validation Performance"
+)
+
+plt.show()
+                        </code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 5: N-Queens -->
+            <div class="code-section" id="nqueens">
+                <h1>Regularization — Dropout and Batch Normalization </h1>
+                <p>Integrate Dropout and Batch Normalization layers into a CNN and analyze their effects on overfitting
+                    and convergence.</p>
+                <div class="code-wrapper">
+                    <pre><code>           
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torchvision
+import torchvision.transforms as T
+import matplotlib.pyplot as plt
+
+
+transform = T.Compose([
+    T.ToTensor(),
+    T.Normalize(
+        (0.5,),
+        (0.5,)
+    )
+])
+
+
+tr_ds = torchvision.datasets.CIFAR10(
+    "./data",
+    train=True,
+    download=True,
+    transform=transform
+)
+
+te_ds = torchvision.datasets.CIFAR10(
+    "./data",
+    train=False,
+    download=True,
+    transform=transform
+)
+
+
+tr_ld = torch.utils.data.DataLoader(
+    tr_ds,
+    batch_size=64,
+    shuffle=True
+)
+
+te_ld = torch.utils.data.DataLoader(
+    te_ds,
+    batch_size=64,
+    shuffle=False
+)
+
+
+device = (
+    "cuda"
+    if torch.cuda.is_available()
+    else "cpu"
+)
+
+
+class CNN(nn.Module):
+
+    def __init__(self, bn=False, do=False):
+
+        super().__init__()
+
+        self.net = nn.Sequential(
+
+            # Convolution Layer
+            nn.Conv2d(
+                3,
+                32,
+                3,
+                padding=1
+            ),
+
+            # Batch Normalization
+            nn.BatchNorm2d(32)
+            if bn
+            else nn.Identity(),
+
+            nn.ReLU(),
+
+            # Max Pooling
+            nn.MaxPool2d(
+                2,
+                2
+            ),
+
+            # Flatten
+            nn.Flatten(),
+
+            # Fully Connected Layer
+            nn.Linear(
+                32 * 16 * 16,
+                128
+            ),
+
+            # Batch Normalization for FC Layer
+            nn.BatchNorm1d(128)
+            if bn
+            else nn.Identity(),
+
+            nn.ReLU(),
+
+            # Dropout
+            nn.Dropout(0.5)
+            if do
+            else nn.Identity(),
+
+            # Output Layer
+            nn.Linear(
+                128,
+                10
+            )
+        )
+
+    def forward(self, x):
+
+        return self.net(x)
+
+
+def train_eval(model, epochs=5):
+
+    opt = optim.Adam(
+        model.parameters(),
+        lr=0.001
+    )
+
+    crit = nn.CrossEntropyLoss()
+
+    losses = []
+    accs = []
+
+    for _ in range(epochs):
+
+        model.train()
+
+        l_sum = 0.0
+
+        for x, y in tr_ld:
+
+            x = x.to(device)
+            y = y.to(device)
+
+            # Clear gradients
+            opt.zero_grad()
+
+            # Forward Pass + Loss
+            loss = crit(
+                model(x),
+                y
+            )
+
+            # Backpropagation
+            loss.backward()
+
+            # Update weights
+            opt.step()
+
+            l_sum += loss.item()
+
+        # Average training loss
+        losses.append(
+            l_sum / len(tr_ld)
+        )
+
+        model.eval()
+
+        corr = 0
+
+        with torch.no_grad():
+
+            for x, y in te_ld:
+
+                x = x.to(device)
+                y = y.to(device)
+
+                predictions = model(x).argmax(
+                    dim=1
+                )
+
+                corr += (
+                    predictions == y
+                ).sum().item()
+
+        # Accuracy
+        accs.append(
+            (corr / len(te_ds)) * 100
+        )
+
+    return losses, accs
+
+
+models = {
+
+    "Base": CNN(),
+
+    "BN": CNN(
+        bn=True
+    ),
+
+    "Dropout": CNN(
+        do=True
+    ),
+
+    "BN+Dropout": CNN(
+        bn=True,
+        do=True
+    )
+}
+
+
+# Train all models
+res = {
+    name: train_eval(
+        model.to(device)
+    )
+    for name, model in models.items()
+}
+
+
+fig, (ax1, ax2) = plt.subplots(
+    1,
+    2,
+    figsize=(10, 4)
+)
+
+
+for name, (losses, accs) in res.items():
+
+    # Training Loss
+    ax1.plot(
+        losses,
+        label=name
+    )
+
+    # Validation Accuracy
+    ax2.plot(
+        accs,
+        label=name
+    )
+
+
+ax1.set_title(
+    "Training Loss"
+)
+
+ax1.set_xlabel(
+    "Epochs"
+)
+
+ax1.set_ylabel(
+    "Loss"
+)
+
+ax1.legend()
+
+
+ax2.set_title(
+    "Validation Accuracy (%)"
+)
+
+ax2.set_xlabel(
+    "Epochs"
+)
+
+ax2.set_ylabel(
+    "Accuracy (%)"
+)
+
+ax2.legend()
+
+
+plt.tight_layout()
+plt.show()         
+                            </code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 6: Inference Engine -->
+            <div class="code-section" id="inference">
+                <h1>Recurrent Neural Networks (RNNs) and LSTM </h1>
+                <p>Implement and compare a Vanilla RNN and an LSTM network for character-level text generation. </p>
+                <div class="code-wrapper">
+                    <pre><code>          
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import matplotlib.pyplot as plt
+
+
+text = (
+    "deep learning with recurrent neural networks and "
+    "long short term memory networks "
+) * 10
+
+
+# Create vocabulary
+chars = sorted(list(set(text)))
+
+c2i = {
+    c: i
+    for i, c in enumerate(chars)
+}
+
+i2c = {
+    i: c
+    for i, c in enumerate(chars)
+}
+
+
+vocab_sz = len(chars)
+seq_len = 25
+
+
+X = torch.tensor([
+    [
+        c2i[c]
+        for c in text[i:i + seq_len]
+    ]
+
+    for i in range(
+        len(text) - seq_len
+    )
+])
+
+
+Y = torch.tensor([
+    [
+        c2i[c]
+        for c in text[i + 1:i + seq_len + 1]
+    ]
+
+    for i in range(
+        len(text) - seq_len
+    )
+])
+
+
+# Device
+dev = (
+    "cuda"
+    if torch.cuda.is_available()
+    else "cpu"
+)
+
+
+class CharLM(nn.Module):
+
+    def __init__(
+        self,
+        cell="rnn",
+        dim=64
+    ):
+
+        super().__init__()
+
+        # Character Embedding
+        self.emb = nn.Embedding(
+            vocab_sz,
+            32
+        )
+
+        # RNN or LSTM
+        self.rnn = (
+
+            nn.RNN(
+                32,
+                dim,
+                batch_first=True
+            )
+
+            if cell == "rnn"
+
+            else nn.LSTM(
+                32,
+                dim,
+                batch_first=True
+            )
+        )
+
+        # Output Layer
+        self.fc = nn.Linear(
+            dim,
+            vocab_sz
+        )
+
+    def forward(self, x):
+
+        # Embedding
+        embedded = self.emb(x)
+
+        # RNN / LSTM
+        out, _ = self.rnn(
+            embedded
+        )
+
+        # Convert hidden states
+        # into character scores
+        return self.fc(out)
+
+
+def train(
+    model,
+    epochs=150
+):
+
+    opt = optim.Adam(
+        model.parameters(),
+        lr=0.01
+    )
+
+    loss_fn = nn.CrossEntropyLoss()
+
+    losses = []
+
+    for _ in range(epochs):
+
+        model.train()
+
+        x = X.to(dev)
+        y = Y.to(dev)
+
+        # Clear gradients
+        opt.zero_grad()
+
+        # Forward Pass
+        output = model(x)
+
+        # Cross Entropy expects:
+        # [batch, classes, sequence]
+        loss = loss_fn(
+            output.transpose(1, 2),
+            y
+        )
+
+        # Backpropagation
+        loss.backward()
+
+        # Update parameters
+        opt.step()
+
+        losses.append(
+            loss.item()
+        )
+
+    return losses
+
+
+def generate(
+    model,
+    seed="deep ",
+    n=50
+):
+
+    model.eval()
+
+    # Convert seed characters to indices
+    inp = torch.tensor([
+        [
+            c2i[c]
+            for c in seed
+        ]
+    ]).to(dev)
+
+    result = seed
+
+    with torch.no_grad():
+
+        for _ in range(n):
+
+            # Predict next character
+            nxt = (
+                model(inp)
+                [:, -1, :]
+                .argmax(-1)
+                .item()
+            )
+
+            # Convert index back to character
+            result += i2c[nxt]
+
+            # Remove first character
+            # and append predicted character
+            inp = torch.cat([
+                inp[:, 1:],
+                torch.tensor([
+                    [nxt]
+                ]).to(dev)
+            ], dim=1)
+
+    return result
+
+
+rnn = CharLM(
+    "rnn"
+).to(dev)
+
+lstm = CharLM(
+    "lstm"
+).to(dev)
+
+
+l_rnn = train(
+    rnn
+)
+
+l_lstm = train(
+    lstm
+)
+
+
+print(
+    f"RNN Output: {generate(rnn)}"
+)
+
+print(
+    f"LSTM Output: {generate(lstm)}"
+)
+
+
+plt.figure(
+    figsize=(7, 3.5)
+)
+
+plt.plot(
+    l_rnn,
+    label="Vanilla RNN"
+)
+
+plt.plot(
+    l_lstm,
+    label="LSTM"
+)
+
+plt.title(
+    "RNN vs LSTM Loss"
+)
+
+plt.xlabel(
+    "Epochs"
+)
+
+plt.ylabel(
+    "Loss"
+)
+
+plt.legend()
+
+plt.grid(True)
+
+plt.show()
+                    </code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 7: Government Scheme -->
+            <div class="code-section" id="govscheme">
+                <h1>Autoencoders for Dimensionality Reduction </h1>
+                <p>Build a basic undercomplete autoencoder for MNIST and visualize latent space representations. </p>
+                <div class="code-wrapper">
+                    <pre><code>
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torchvision
+import torchvision.transforms as T
+import matplotlib.pyplot as plt
+
+transform = T.ToTensor()
+
+
+train_ds = torchvision.datasets.MNIST(
+    "./data",
+    train=True,
+    download=True,
+    transform=transform
+)
+
+
+loader = torch.utils.data.DataLoader(
+    train_ds,
+    batch_size=128,
+    shuffle=True
+)
+
+
+device = (
+    "cuda"
+    if torch.cuda.is_available()
+    else "cpu"
+)
+
+
+class Autoencoder(nn.Module):
+
+    def __init__(self):
+
+        super().__init__()
+
+
+        self.encoder = nn.Sequential(
+
+            nn.Flatten(),
+
+            nn.Linear(
+                28 * 28,
+                32
+            ),
+
+            nn.ReLU(),
+
+            # Bottleneck Layer
+            nn.Linear(
+                32,
+                2
+            )
+        )
+
+        self.decoder = nn.Sequential(
+
+            nn.Linear(
+                2,
+                32
+            ),
+
+            nn.ReLU(),
+
+            nn.Linear(
+                32,
+                28 * 28
+            ),
+
+            nn.Sigmoid()
+        )
+
+    def forward(self, x):
+
+        # Encode image into 2D latent representation
+        z = self.encoder(x)
+
+        # Reconstruct image from latent representation
+        reconstructed = self.decoder(z)
+
+        return reconstructed, z
+
+
+model = Autoencoder().to(device)
+
+
+opt = optim.Adam(
+    model.parameters(),
+    lr=0.003
+)
+
+
+criterion = nn.MSELoss()
+
+
+for epoch in range(10):
+
+    model.train()
+
+    for imgs, _ in loader:
+
+        imgs = imgs.to(device)
+
+        # Flatten images
+        # Shape:
+        # [batch_size, 1, 28, 28]
+        # ->
+        # [batch_size, 784]
+
+        flat_imgs = imgs.view(
+            imgs.size(0),
+            -1
+        )
+
+        # Clear gradients
+        opt.zero_grad()
+
+        # Forward Pass
+        recon, _ = model(imgs)
+
+        # Reconstruction Loss
+        loss = criterion(
+            recon,
+            flat_imgs
+        )
+
+        # Backpropagation
+        loss.backward()
+
+        # Update weights
+        opt.step()
+
+
+model.eval()
+
+latents = []
+targets = []
+
+
+with torch.no_grad():
+
+    for imgs, labels in loader:
+
+        # Get 2D latent representation
+        _, z = model(
+            imgs.to(device)
+        )
+
+        latents.append(
+            z.cpu()
+        )
+
+        targets.append(
+            labels
+        )
+
+
+# Combine all batches
+latents = torch.cat(
+    latents
+).numpy()
+
+targets = torch.cat(
+    targets
+).numpy()
+
+plt.figure(
+    figsize=(8, 6)
+)
+
+
+scatter = plt.scatter(
+    latents[:, 0],
+    latents[:, 1],
+    c=targets,
+    cmap="tab10",
+    alpha=0.6,
+    s=2
+)
+
+
+plt.colorbar(
+    scatter,
+    ticks=range(10),
+    label="Digit Class"
+)
+
+
+plt.title(
+    "MNIST 2D Latent Space Representation"
+)
+
+plt.xlabel(
+    "Latent Dim 1"
+)
+
+plt.ylabel(
+    "Latent Dim 2"
+)
+
+plt.grid(True)
+
+plt.show()
+</code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 8: Tic-Tac-Toe -->
+            <div class="code-section" id="tictactoe">
+                <h1>Variational Autoencoders (VAE)</h1>
+                <p>Implement an encoder and decoder using the reparameterization trick, generate new samples, and
+                    inspect the learned latent manifold. </p>
+                <div class="code-wrapper">
+                    <pre><code>
+import torch
+import torch.nn as nn
+import torchvision as tv
+import torchvision.transforms as T
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+# 1. Data & Setup
+ld = torch.utils.data.DataLoader(
+    tv.datasets.MNIST(
+        "./data",
+        download=True,
+        transform=T.ToTensor()
+    ),
+    batch_size=128,
+    shuffle=True
+)
+
+dev = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+# 2. Ultra-Compact VAE Model
+class VAE(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+        # Encoder
+        self.e = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(784, 256),
+            nn.ReLU()
+        )
+
+        # Mean and log-variance
+        self.mu = nn.Linear(256, 2)
+        self.lv = nn.Linear(256, 2)
+
+        # Decoder
+        self.d = nn.Sequential(
+            nn.Linear(2, 256),
+            nn.ReLU(),
+            nn.Linear(256, 784),
+            nn.Sigmoid()
+        )
+
+    def forward(self, x):
+        # Encode image
+        h = self.e(x)
+
+        # Get mean and log-variance
+        m, v = self.mu(h), self.lv(h)
+
+        # Reparameterization Trick
+        z = m + torch.randn_like(m) * torch.exp(0.5 * v)
+
+        # Decode latent vector
+        return self.d(z), m, v
+
+
+# 3. Training
+m = VAE().to(dev)
+
+opt = torch.optim.Adam(
+    m.parameters(),
+    lr=1e-3
+)
+
+for _ in range(10):
+    for x, _ in ld:
+        x = x.to(dev)
+
+        # Forward pass
+        r, mu, lv = m(x)
+
+        # VAE Loss
+        loss = (
+            nn.functional.binary_cross_entropy(
+                r,
+                x.view(-1, 784),
+                reduction="sum"
+            )
+            - 0.5 * torch.sum(
+                1 + lv - mu.pow(2) - lv.exp()
+            )
+        )
+
+        # Backpropagation
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+
+
+# 4. Plot 15x15 Latent Grid
+m.eval()
+
+grid = np.linspace(-3, 3, 15)
+
+canvas = np.empty(
+    (28 * 15, 28 * 15)
+)
+
+with torch.no_grad():
+
+    for i, y in enumerate(grid):
+        for j, x in enumerate(grid):
+
+            # Create latent vector
+            z = torch.tensor(
+                [[x, y]],
+                dtype=torch.float32
+            ).to(dev)
+
+            # Decode latent vector into image
+            canvas[
+                (14 - i) * 28:(15 - i) * 28,
+                j * 28:(j + 1) * 28
+            ] = (
+                m.d(z)
+                .cpu()
+                .reshape(28, 28)
+            )
+
+
+# Display generated digit grid
+plt.figure(figsize=(7, 7))
+
+plt.imshow(
+    canvas,
+    cmap="gray"
+)
+
+plt.axis("off")
+plt.show()
+                    </code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 9: Fuzzy Fan Speed -->
+            <div class="code-section" id="fuzzyfan">
+                <h1>Generative Adversarial Networks (GAN) </h1>
+                <p>Code a DCGAN architecture to generate handwritten digits, track generator/discriminator losses, and
+                    observe sample quality over epochs. </p>
+                <div class="code-wrapper">
+                    <pre><code>
+import torch
+import torch.nn as nn
+import torchvision as tv
+import torchvision.transforms as T
+import matplotlib.pyplot as plt
+
+
+# 1. Setup Data & Device
+ld = torch.utils.data.DataLoader(
+    tv.datasets.MNIST(
+        "./data",
+        download=True,
+        transform=T.Compose([
+            T.ToTensor(),
+            T.Normalize((0.5,), (0.5,))
+        ])
+    ),
+    batch_size=128,
+    shuffle=True
+)
+
+dev = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+# 2. Generator & Discriminator
+
+class Gen(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+        self.m = nn.Sequential(
+            # 100 → 128 channels, 1x1 → 7x7
+            nn.ConvTranspose2d(100, 128, 7),
+            nn.BatchNorm2d(128),
+            nn.ReLU(),
+
+            # 7x7 → 14x14
+            nn.ConvTranspose2d(
+                128, 64, 4, 2, 1
+            ),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+
+            # 14x14 → 28x28
+            nn.ConvTranspose2d(
+                64, 1, 4, 2, 1
+            ),
+            nn.Tanh()
+        )
+
+    def forward(self, z):
+        return self.m(
+            z.view(-1, 100, 1, 1)
+        )
+
+
+class Disc(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+        self.m = nn.Sequential(
+            # 28x28 → 14x14
+            nn.Conv2d(1, 64, 4, 2, 1),
+            nn.LeakyReLU(0.2),
+
+            # 14x14 → 7x7
+            nn.Conv2d(64, 128, 4, 2, 1),
+            nn.BatchNorm2d(128),
+            nn.LeakyReLU(0.2),
+
+            # 7x7 → 1x1
+            nn.Conv2d(128, 1, 7),
+            nn.Sigmoid()
+        )
+
+    def forward(self, x):
+        return self.m(x).view(-1)
+
+
+# 3. Training Loop
+
+G = Gen().to(dev)
+D = Disc().to(dev)
+
+oG = torch.optim.Adam(
+    G.parameters(),
+    lr=2e-4,
+    betas=(0.5, 0.999)
+)
+
+oD = torch.optim.Adam(
+    D.parameters(),
+    lr=2e-4,
+    betas=(0.5, 0.999)
+)
+
+crit = nn.BCELoss()
+
+# Fixed noise for generating samples
+fixed_z = torch.randn(
+    16,
+    100,
+    device=dev
+)
+
+g_l = []
+d_l = []
+
+
+for _ in range(10):
+
+    for x, _ in ld:
+
+        b = x.size(0)
+
+        x = x.to(dev)
+
+        real_labels = torch.ones(
+            b,
+            device=dev
+        )
+
+        fake_labels = torch.zeros(
+            b,
+            device=dev
+        )
+
+        # --------------------------------
+        # Train Discriminator
+        # --------------------------------
+
+        fake = G(
+            torch.randn(
+                b,
+                100,
+                device=dev
+            )
+        )
+
+        lD = (
+            crit(D(x), real_labels)
+            + crit(
+                D(fake.detach()),
+                fake_labels
+            )
+        )
+
+        oD.zero_grad()
+        lD.backward()
+        oD.step()
+
+        # --------------------------------
+        # Train Generator
+        # --------------------------------
+
+        lG = crit(
+            D(fake),
+            real_labels
+        )
+
+        oG.zero_grad()
+        lG.backward()
+        oG.step()
+
+        # Store losses
+        g_l.append(lG.item())
+        d_l.append(lD.item())
+
+
+# 4. Plots
+
+fig, (ax1, ax2) = plt.subplots(
+    1,
+    2,
+    figsize=(9, 4)
+)
+
+
+# Loss Plot
+ax1.plot(g_l, label="G")
+ax1.plot(d_l, label="D")
+
+ax1.legend()
+ax1.set_title("DCGAN Loss")
+
+
+# Generate Images
+G.eval()
+
+with torch.no_grad():
+    samples = G(fixed_z).cpu()
+
+
+# Create image grid
+grid = tv.utils.make_grid(
+    samples,
+    nrow=4,
+    normalize=True
+).permute(1, 2, 0)
+
+
+# Display Generated Digits
+ax2.imshow(grid)
+ax2.axis("off")
+ax2.set_title("Generated Digits")
+
+plt.show()              
+                    </code></pre>
+                </div>
+            </div>
+
+            <!-- Topic 10: Genetic Algorithm -->
+            <div class="code-section" id="genetic">
+                <h1>Transfer Learning and Deployment</h1>
+                <p>Fine-tune a pretrained model (e.g., VGG16/ResNet50) on a small custom dataset, export the trained
+                    model, and deploy it via a simple Flask or TensorFlow Lite API. </p>
+                <div class="code-wrapper">
+                    <pre><code>                  
+import io
+import torch
+import torch.nn as nn
+import torchvision as tv
+import torchvision.transforms as T
+
+from flask import Flask, request, jsonify
+from PIL import Image
+
+
+# 1. Fine-Tune Pretrained ResNet18
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+model = tv.models.resnet18(
+    weights=tv.models.ResNet18_Weights.DEFAULT
+)
+
+for p in model.parameters():
+    p.requires_grad = False
+
+model.fc = nn.Linear(model.fc.in_features, 2)
+model = model.to(device)
+
+
+# Synthetic Data
+# Replace X, y with a real dataset if needed
+
+X = torch.randn(100, 3, 224, 224)
+y = torch.randint(0, 2, (100,))
+
+ld = torch.utils.data.DataLoader(
+    torch.utils.data.TensorDataset(X, y),
+    batch_size=16
+)
+
+opt = torch.optim.Adam(
+    model.fc.parameters(),
+    lr=1e-3
+)
+
+crit = nn.CrossEntropyLoss()
+
+model.train()
+
+for _ in range(2):
+    for x_b, y_b in ld:
+        x_b = x_b.to(device)
+        y_b = y_b.to(device)
+
+        opt.zero_grad()
+
+        loss = crit(model(x_b), y_b)
+
+        loss.backward()
+        opt.step()
+
+
+# 2. Export to TorchScript
+
+model.eval()
+
+traced_model = torch.jit.trace(
+    model,
+    torch.randn(1, 3, 224, 224).to(device)
+)
+
+traced_model.save("model.pt")
+
+
+# 3. Flask Server Setup
+
+app = Flask(__name__)
+
+CLASSES = ["cat", "dog"]
+
+transform = T.Compose([
+    T.Resize((224, 224)),
+    T.ToTensor(),
+    T.Normalize(
+        [0.485, 0.456, 0.406],
+        [0.229, 0.224, 0.225]
+    )
+])
+
+
+@app.route("/predict", methods=["POST"])
+def predict():
+
+    if "file" not in request.files:
+        return jsonify({"error": "No file"}), 400
+
+    img = Image.open(
+        io.BytesIO(request.files["file"].read())
+    ).convert("RGB")
+
+    tensor = transform(img).unsqueeze(0).to(device)
+
+    with torch.no_grad():
+        out = traced_model(tensor)
+        idx = torch.argmax(out, dim=1).item()
+
+    return jsonify({
+        "class_id": idx,
+        "label": CLASSES[idx]
+    })
+
+
+if __name__ == "__main__":
+
+    print(
+        "Serving model on http://127.0.0.1:5000/predict..."
+    )
+
+    app.run(
+        host="0.0.0.0",
+        port=5000
+    )
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+
+        (function () {
+
+            function showToast(message = "Code Copied!") {
+                const toast = document.getElementById("toast");
+                toast.innerText = message;
+                toast.classList.add("show");
+
+                setTimeout(() => {
+                    toast.classList.remove("show");
+                }, 1200);
+            }
+
+            function safeCopy(text) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    return navigator.clipboard.writeText(text);
+                }
+                return new Promise((resolve, reject) => {
+                    try {
+                        const ta = document.createElement("textarea");
+                        ta.value = text;
+                        ta.style.position = "fixed";
+                        ta.style.left = "-9999px";
+                        document.body.appendChild(ta);
+                        ta.select();
+                        const ok = document.execCommand("copy");
+                        document.body.removeChild(ta);
+                        ok ? resolve() : reject("Copy failed");
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            }
+
+            // Add copy buttons
+            document.querySelectorAll("pre").forEach(pre => {
+                let wrapper = pre.closest(".code-wrapper");
+
+                if (!wrapper) {
+                    wrapper = document.createElement("div");
+                    wrapper.className = "code-wrapper";
+                    pre.parentNode.insertBefore(wrapper, pre);
+                    wrapper.appendChild(pre);
+                }
+
+                if (!wrapper.querySelector(".copy-btn")) {
+                    const btn = document.createElement("button");
+                    btn.className = "copy-btn";
+                    btn.innerText = "Copy";
+                    wrapper.appendChild(btn);
+
+                    btn.addEventListener("click", async () => {
+                        const codeEl = pre.querySelector("code") || pre;
+                        const text = codeEl.innerText.trim();
+                        await safeCopy(text);
+
+                        btn.innerText = "Copied!";
+                        btn.style.background = "#27ae60";
+                        showToast("Code Copied!");
+
+                        setTimeout(() => {
+                            btn.innerText = "Copy";
+                            btn.style.background = "";
+                        }, 1200);
+                    });
+                }
+            });
+
+            // Auto copy when user opens a topic
+            const items = document.querySelectorAll("#topicList li");
+            const sections = document.querySelectorAll(".code-section");
+            const welcome = document.getElementById("welcome");
+
+            items.forEach(li => {
+                li.addEventListener("click", async () => {
+
+                    items.forEach(el => el.classList.remove("active"));
+                    li.classList.add("active");
+
+                    welcome.style.display = "none";
+
+                    sections.forEach(sec => sec.classList.remove("active"));
+
+                    const topicId = li.getAttribute("data-topic");
+                    const selected = document.getElementById(topicId);
+                    selected.classList.add("active");
+
+                    const pre = selected.querySelector("pre");
+                    if (pre) {
+                        const codeEl = pre.querySelector("code") || pre;
+                        await safeCopy(codeEl.innerText.trim());
+                        showToast("Code Auto-Copied!");
+                    }
+                });
+            });
+
+        })();
+
+
+
+        const items = document.querySelectorAll("#topicList li");
+        const sections = document.querySelectorAll(".code-section");
+        const welcome = document.getElementById("welcome");
+
+        items.forEach(li => {
+            li.addEventListener("click", () => {
+                // Remove active class from all sidebar items
+                items.forEach(el => el.classList.remove("active"));
+
+                // Add active to clicked item
+                li.classList.add("active");
+
+                // Hide welcome screen
+                welcome.classList.remove("active");
+                welcome.style.display = "none";
+
+                // Hide all sections
+                sections.forEach(sec => sec.classList.remove("active"));
+
+                // Show selected section
+                const topicId = li.getAttribute("data-topic");
+                document.getElementById(topicId).classList.add("active");
+            });
+        });
+    </script>
+</body>
+
+</html>

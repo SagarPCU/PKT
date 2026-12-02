@@ -1,0 +1,276 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: black;
+    min-height: 100vh;
+}
+
+.container {
+    display: flex;
+    max-width: 1400px;
+    margin: 20px auto;
+    background: rgb(0, 0, 0);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    min-height: calc(100vh - 40px);
+}
+
+.sidebar {
+    width: 300px;
+    background: #2c3e50;
+    color: white;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: #3498db;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 10px;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar li {
+    padding: 12px 15px;
+    margin: 5px 0;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: all 0.3s;
+    background: #34495e;
+}
+
+.sidebar li:hover {
+    background: #3498db;
+    transform: translateX(5px);
+}
+
+.sidebar li.active {
+    background: #3498db;
+    font-weight: bold;
+}
+
+.content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+    background: #000000;
+}
+
+.code-section {
+    display: none;
+    animation: fadeIn 0.5s;
+}
+
+.code-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.code-section h1 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 32px;
+}
+
+.code-section p {
+    color: #555;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+pre {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    line-height: 1.5;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+code {
+    font-size: 14px;
+}
+
+.welcome {
+    text-align: center;
+    padding: 50px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.welcome h1 {
+    color: #2c3e50;
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.welcome p {
+    color: #555;
+    font-size: 20px;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #333;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.copy-btn:hover {
+    background: #555;
+}
+
+.code-wrapper {
+    position: relative;
+}
+
+.toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #27ae60;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: 0.3s ease;
+    z-index: 9999;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #ecf0f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3498db;
+    border-radius: 4px;
+}
+
+/* ----------------- RESPONSIVE ----------------- */
+
+/* Tablets (width <= 1024px) */
+@media (max-width: 1024px) {
+    .container {
+        flex-direction: column;
+        max-width: 95%;
+        margin: 10px auto;
+        min-height: auto;
+    }
+
+    .sidebar {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .sidebar ul {
+        display: flex;
+        flex-direction: row;
+    }
+
+    .sidebar li {
+        flex: 1 0 auto;
+        margin: 5px;
+        padding: 10px 15px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+
+    pre {
+        font-size: 13px;
+    }
+}
+
+/* Mobile Devices (width <= 768px) */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        padding: 10px 0;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .sidebar ul {
+        flex-direction: row;
+        padding-left: 10px;
+    }
+
+    .sidebar li {
+        font-size: 14px;
+        padding: 8px 12px;
+        margin: 5px;
+    }
+
+    .content {
+        padding: 15px;
+    }
+
+    pre {
+        font-size: 12px;
+        padding: 15px;
+    }
+
+    .welcome h1 {
+        font-size: 32px;
+    }
+
+    .welcome p {
+        font-size: 16px;
+    }
+}
+
+/* Make code blocks horizontally scrollable on very small screens */
+pre {
+    white-space: pre-wrap;
+    /* allow wrapping */
+    word-wrap: break-word;
+    /* break long words */
+}
