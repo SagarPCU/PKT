@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCU PRACTICAL COPY SPACE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            min-height: 100vh
+        }
+
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 20px auto;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+            min-height: calc(100vh - 40px)
+        }
+
+        .sidebar {
+            width: 320px;
+            background: #2c3e50;
+            color: #fff;
+            padding: 20px;
+            overflow-y: auto
+        }
+
+        .sidebar h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px
+        }
+
+        .sidebar ul {
+            list-style: none
+        }
+
+        .sidebar li {
+            padding: 12px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all .3s;
+            background: #34495e;
+            font-size: 14px
+        }
+
+        .sidebar li:hover {
+            background: #3498db;
+            transform: translateX(5px)
+        }
+
+        .sidebar li.active {
+            background: #3498db;
+            font-weight: bold
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: #000;
+            min-width: 0
+        }
+
+        .code-section {
+            display: none;
+            animation: fadeIn .5s
+        }
+
+        .code-section.active {
+            display: block
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .code-section h1 {
+            color: #3498db;
+            margin-bottom: 20px;
+            font-size: 30px
+        }
+
+        .code-section p {
+            color: #ccc;
+            margin-bottom: 20px;
+            line-height: 1.6
+        }
+
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, .1)
+        }
+
+        code {
+            font-size: 14px
+        }
+
+        .welcome {
+            text-align: center;
+            padding: 50px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        .welcome h1 {
+            color: #3498db;
+            font-size: 44px;
+            margin-bottom: 20px
+        }
+
+        .welcome p {
+            color: #ccc;
+            font-size: 20px
+        }
+
+        .code-wrapper {
+            position: relative
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .copy-btn:hover {
+            background: #555
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #27ae60;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .2);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: .3s ease;
+            z-index: 9999
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #ecf0f1
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3498db;
+            border-radius: 4px
+        }
+
+        @media(max-width:1024px) {
+            .container {
+                flex-direction: column;
+                max-width: 95%;
+                margin: 10px auto;
+                min-height: auto
+            }
+
+            .sidebar {
+                width: 100%;
+                overflow-x: auto;
+                white-space: nowrap
+            }
+
+            .sidebar ul {
+                display: flex;
+                flex-direction: row
+            }
+
+            .sidebar li {
+                flex: 1 0 auto;
+                margin: 5px;
+                padding: 10px 15px
+            }
+
+            .content {
+                padding: 20px
+            }
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                padding: 10px 0
+            }
+
+            .sidebar h2 {
+                padding-left: 10px
+            }
+
+            .sidebar li {
+                font-size: 14px;
+                padding: 8px 12px
+            }
+
+            .content {
+                padding: 15px
+            }
+
+            pre {
+                font-size: 12px;
+                padding: 15px
+            }
+
+            .welcome h1 {
+                font-size: 32px
+            }
+
+            .welcome p {
+                font-size: 16px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="toast" class="toast">Code Copied!</div>
+    <div class="container">
+        <div class="sidebar">
+            <h2>React Native Practicals</h2>
+            <ul id="topicList"></ul>
+        </div>
+        <div class="content" id="content">
+            <div class="welcome" id="welcome">
+                <h1>PCU PRACTICAL MAD CODES</h1>
+                <p>Select a task from the left sidebar to view the React Native code</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/plain" id="c1">
+import React from 'react';
+import { View, Text, Image, StyleSheet } from 'react-native';
+
+export default function App() {
+  return (
+    <View style={s.container}>
+      <Image source={{ uri: 'https://i.pravatar.cc/150?img=12' }} style={s.avatar} />
+      <Text style={s.name}>Rahul Sharma</Text>
+      <Text style={s.info}>Roll No: 21CS045</Text>
+      <Text style={s.info}>Course: B.Tech Computer Science</Text>
+      <Text style={s.info}>Year: 3rd Year</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f2f6fc' },
+  avatar: { width: 120, height: 120, borderRadius: 60, marginBottom: 15 },
+  name: { fontSize: 24, fontWeight: 'bold', marginBottom: 8 },
+  info: { fontSize: 16, color: '#555', marginBottom: 4 },
+});
+</script>
+
+    <script type="text/plain" id="c2">
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+
+// Reusable component
+const StudentCard = ({ name, roll, course }) => (
+  <View style={s.card}>
+    <Text style={s.name}>{name}</Text>
+    <Text>Roll No: {roll}</Text>
+    <Text>Course: {course}</Text>
+  </View>
+);
+
+export default function App() {
+  return (
+    <View style={s.container}>
+      <StudentCard name="Rahul Sharma" roll="21CS045" course="Computer Science" />
+      <StudentCard name="Priya Patil" roll="21IT012" course="Information Tech" />
+      <StudentCard name="Amit Verma" roll="21EC033" course="Electronics" />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#f2f6fc' },
+  card: { backgroundColor: '#fff', padding: 15, borderRadius: 10, marginBottom: 12, elevation: 3 },
+  name: { fontSize: 18, fontWeight: 'bold', marginBottom: 4 },
+});
+</script>
+
+    <script type="text/plain" id="c3">
+import React, { useState } from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <View style={s.container}>
+      <Text style={s.title}>Rahul Sharma</Text>
+      <Text style={s.count}>Attendance: {count}</Text>
+      <View style={s.row}>
+        <Button title="Present (+1)" onPress={() => setCount(count + 1)} />
+        <Button title="Undo (-1)" color="tomato" onPress={() => setCount(Math.max(0, count - 1))} />
+      </View>
+      <Button title="Reset" onPress={() => setCount(0)} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 15,backgroundColor: '#f5f5f5' },
+  title: { fontSize: 22, fontWeight: 'bold' },
+  count: { fontSize: 28 },
+  row: { flexDirection: 'row', gap: 15 },
+});
+</script>
+
+    <script type="text/plain" id="c4">
+import React, { useState } from 'react';
+import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [input, setInput] = useState('');
+  const [shown, setShown] = useState('');
+
+  return (
+    <View style={s.container}>
+      <TextInput
+        style={s.input}
+        placeholder="Enter your name"
+        value={input}
+        onChangeText={setInput}
+      />
+      <Button title="Submit" onPress={() => setShown(input)} />
+      <Button title="Clear" color="gray" onPress={() => { setInput(''); setShown(''); }} />
+      {shown !== '' && <Text style={s.out}>Hello, {shown}!</Text>}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 25, gap: 12, backgroundColor: '#f5f5f5'  },
+  input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 10, fontSize: 16 },
+  out: { fontSize: 22, textAlign: 'center', marginTop: 15 },
+});
+</script>
+
+    <script type="text/plain" id="c5">
+import React from 'react';
+import { ScrollView, View, Text, StyleSheet } from 'react-native';
+
+const courses = [
+  { id: 1, name: 'Mobile App Development', credits: 4 },
+  { id: 2, name: 'Deep Learning', credits: 3 },
+  { id: 3, name: 'Cloud Computing', credits: 3 },
+  { id: 4, name: 'Data Structures', credits: 4 },
+  { id: 5, name: 'Operating Systems', credits: 3 },
+  { id: 6, name: 'Computer Networks', credits: 3 },
+  { id: 7, name: 'Software Engineering', credits: 2 },
+  { id: 8, name: 'Database Systems', credits: 4 },
+];
+
+export default function App() {
+  // array methods: filter + map + reduce
+  const major = courses.filter(c => c.credits >= 3);
+  const total = major.reduce((sum, c) => sum + c.credits, 0);
+
+  return (
+    <ScrollView style={s.container}>
+      <Text style={s.head}>Courses (credits ≥ 3) - Total: {total}</Text>
+      {major.map(c => (
+        <View key={c.id} style={s.card}>
+          <Text style={s.name}>{c.name}</Text>
+          <Text>{c.credits} credits</Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, paddingTop: 50, paddingHorizontal: 15 },
+  head: { fontSize: 20, fontWeight: 'bold', marginBottom: 12 },
+  card: { backgroundColor: '#eaf2ff', padding: 15, borderRadius: 8, marginBottom: 10 },
+  name: { fontSize: 17, fontWeight: '600' },
+});
+</script>
+
+    <script type="text/plain" id="c6">
+import React, { useState } from 'react';
+import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+
+const initial = [
+  { id: 1, name: 'Mobile App Development', attended: 0 },
+  { id: 2, name: 'Deep Learning', attended: 0 },
+  { id: 3, name: 'Cloud Computing', attended: 0 },
+];
+
+export default function App() {
+  const [courses, setCourses] = useState(initial);
+
+  const markPresent = (id) =>
+    setCourses(courses.map(c => (c.id === id ? { ...c, attended: c.attended + 1 } : c)));
+
+  return (
+    <ScrollView style={s.container}>
+      <Text style={s.head}>Course Attendance</Text>
+      {courses.map(c => (
+        <View key={c.id} style={s.card}>
+          <View>
+            <Text style={s.name}>{c.name}</Text>
+            <Text>Attended: {c.attended} lectures</Text>
+          </View>
+          <TouchableOpacity style={s.btn} onPress={() => markPresent(c.id)}>
+            <Text style={s.btnText}>+1</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, paddingTop: 50, paddingHorizontal: 15 },
+  head: { fontSize: 22, fontWeight: 'bold', marginBottom: 12 },
+  card: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#eaf2ff', padding: 15, borderRadius: 8, marginBottom: 10 },
+  name: { fontSize: 17, fontWeight: '600' },
+  btn: { backgroundColor: '#3498db', paddingVertical: 8, paddingHorizontal: 18, borderRadius: 6 },
+  btnText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
+});
+</script>
+
+    <script type="text/plain" id="c7">
+// npm install @react-navigation/native @react-navigation/bottom-tabs
+// npx expo install react-native-screens react-native-safe-area-context
+import React from 'react';
+import { View, Text } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
+const Screen = ({ title }) => (
+  <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 24 }}>{title}</Text>
+  </View>
+);
+
+const Home = () => <Screen title="Home" />;
+const Courses = () => <Screen title="Courses" />;
+const Profile = () => <Screen title="Profile" />;
+
+const Tab = createBottomTabNavigator();
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#3498db' }}>
+        <Tab.Screen name="Home" component={Home} />
+        <Tab.Screen name="Courses" component={Courses} />
+        <Tab.Screen name="Profile" component={Profile} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
+</script>
+
+    <script type="text/plain" id="c8">
+// npm install @react-navigation/native @react-navigation/native-stack
+// npx expo install react-native-screens react-native-safe-area-context
+import React from 'react';
+import { View, Text, Button } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+function HomeScreen({ navigation }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 15 }}>
+      <Text style={{ fontSize: 24 }}>Home Screen</Text>
+      <Button title="Go to Details" onPress={() => navigation.navigate('Details', { name: 'Rahul' })} />
+    </View>
+  );
+}
+
+function DetailsScreen({ route, navigation }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 15 }}>
+      <Text style={{ fontSize: 24 }}>Details Screen</Text>
+      <Text>Hello, {route.params?.name}</Text>
+      <Button title="Go Back" onPress={() => navigation.goBack()} />
+    </View>
+  );
+}
+
+const Stack = createNativeStackNavigator();
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Home">
+        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+</script>
+
+    <script type="text/plain" id="c9">
+import React, { useState } from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [user, setUser] = useState(null);
+
+  const getUser = () => {
+    fetch('https://jsonplaceholder.typicode.com/users/1')
+      .then(res => res.json())
+      .then(data => setUser(data))
+      .catch(err => console.log(err));
+  };
+
+  return (
+    <View style={s.container}>
+      <Button title="Fetch User" onPress={getUser} />
+      {user && (
+        <View style={s.card}>
+          <Text style={s.name}>{user.name}</Text>
+          <Text>Email: {user.email}</Text>
+          <Text>Phone: {user.phone}</Text>
+          <Text>City: {user.address.city}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 20 },
+  card: { marginTop: 20, padding: 15, backgroundColor: '#eaf2ff', borderRadius: 8 },
+  name: { fontSize: 20, fontWeight: 'bold', marginBottom: 5 },
+});
+</script>
+
+    <script type="text/plain" id="c10">
+import React, { useEffect, useState } from 'react';
+import { FlatList, View, Text, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then(res => res.json())
+      .then(setUsers);
+  }, []);
+
+  return (
+    <FlatList
+      style={s.list}
+      data={users}
+      keyExtractor={item => item.id.toString()}
+      renderItem={({ item }) => (
+        <View style={s.card}>
+          <Text style={s.name}>{item.name}</Text>
+          <Text>{item.email}</Text>
+          <Text>{item.company.name}</Text>
+        </View>
+      )}
+    />
+  );
+}
+
+const s = StyleSheet.create({
+  list: { marginTop: 50, paddingHorizontal: 15 },
+  card: { backgroundColor: '#eaf2ff', padding: 15, borderRadius: 8, marginBottom: 10 },
+  name: { fontSize: 18, fontWeight: 'bold' },
+});
+</script>
+
+    <script type="text/plain" id="c11">
+import React, { useEffect, useRef } from 'react';
+import { Animated, Text, View } from 'react-native';
+
+export default function App() {
+  const fade = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: 2000,
+      useNativeDriver: true,
+    }).start();
+  }, []);
+
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View style={{ opacity: fade }}>
+        <Text style={{ fontSize: 30, fontWeight: 'bold' }}>Hello, Fade In!</Text>
+      </Animated.View>
+    </View>
+  );
+}
+</script>
+
+    <script type="text/plain" id="c12">
+import React, { useRef } from 'react';
+import { Animated, Text, View, Button } from 'react-native';
+
+export default function App() {
+  const fade = useRef(new Animated.Value(0)).current;
+  const slide = useRef(new Animated.Value(-80)).current;
+
+  const play = () => {
+    fade.setValue(0);
+    slide.setValue(-80);
+    Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 1200, useNativeDriver: true }),
+      Animated.spring(slide, { toValue: 0, useNativeDriver: true }),
+    ]).start();
+  };
+
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 30 }}>
+      <Animated.View style={{ opacity: fade, transform: [{ translateY: slide }] }}>
+        <Text style={{ fontSize: 28, fontWeight: 'bold' }}>Animated Box</Text>
+      </Animated.View>
+      <Button title="Play / Replay Animation" onPress={play} />
+    </View>
+  );
+}
+</script>
+
+    <script type="text/plain" id="c13">
+import React, { useEffect, useState } from 'react';
+import { FlatList, Text, View, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [posts, setPosts] = useState([]);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/posts')
+      .then(res => res.json())
+      .then(data => setPosts(data));
+  }, []);
+
+  return (
+    <View style={s.container}>
+      <Text style={s.head}>Posts</Text>
+      <FlatList
+        data={posts}
+        keyExtractor={item => item.id.toString()}
+        renderItem={({ item }) => <Text style={s.title}>{item.id}. {item.title}</Text>}
+      />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, paddingTop: 50, paddingHorizontal: 15 },
+  head: { fontSize: 24, fontWeight: 'bold', marginBottom: 10 },
+  title: { padding: 12, borderBottomWidth: 1, borderColor: '#ddd', fontSize: 15 },
+});
+</script>
+
+    <script type="text/plain" id="c14">
+import React, { useEffect, useState } from 'react';
+import { FlatList, Text, View, ActivityIndicator, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('https://jsonplaceholder.typicode.com/posts');
+      if (!res.ok) throw new Error('Server error: ' + res.status);
+      setData(await res.json());
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  if (loading) return <ActivityIndicator size="large" style={{ flex: 1 }} />;
+
+  if (error)
+    return (
+      <View style={s.center}>
+        <Text style={s.err}>Error: {error}</Text>
+        <Button title="Retry" onPress={load} />
+      </View>
+    );
+
+  return (
+    <FlatList
+      style={{ marginTop: 50 }}
+      data={data}
+      keyExtractor={item => item.id.toString()}
+      renderItem={({ item }) => <Text style={s.item}>{item.title}</Text>}
+    />
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  err: { color: 'red', fontSize: 16 },
+  item: { padding: 12, borderBottomWidth: 1, borderColor: '#ddd' },
+});
+</script>
+
+    <script type="text/plain" id="c15">
+// npx expo install @react-native-async-storage/async-storage
+import React, { useState } from 'react';
+import { View, Text, TextInput, Switch, Button, Alert, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export default function App() {
+  const [name, setName] = useState('');
+  const [dark, setDark] = useState(false);
+
+  const save = async () => {
+    try {
+      await AsyncStorage.setItem('prefs', JSON.stringify({ name, dark }));
+      Alert.alert('Saved', 'Preferences stored locally');
+    } catch (e) {
+      Alert.alert('Error', 'Could not save');
+    }
+  };
+
+  return (
+    <View style={s.container}>
+      <TextInput style={s.input} placeholder="Your name" value={name} onChangeText={setName} />
+      <View style={s.row}>
+        <Text style={{ fontSize: 16 }}>Dark Mode</Text>
+        <Switch value={dark} onValueChange={setDark} />
+      </View>
+      <Button title="Save Preferences" onPress={save} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 25, gap: 15 },
+  input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 10, fontSize: 16 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+});
+</script>
+
+    <script type="text/plain" id="c16">
+import React, { useEffect, useState } from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export default function App() {
+  const [prefs, setPrefs] = useState(null);
+
+  const load = async () => {
+    try {
+      const value = await AsyncStorage.getItem('prefs');
+      setPrefs(value ? JSON.parse(value) : null);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  const clear = async () => {
+    await AsyncStorage.removeItem('prefs');
+    setPrefs(null);
+  };
+
+  // Auto-load when the app starts
+  useEffect(() => { load(); }, []);
+
+  return (
+    <View style={s.container}>
+      <Text style={s.head}>Stored Preferences</Text>
+      {prefs ? (
+        <>
+          <Text style={s.text}>Name: {prefs.name}</Text>
+          <Text style={s.text}>Dark Mode: {prefs.dark ? 'ON' : 'OFF'}</Text>
+        </>
+      ) : (
+        <Text style={s.text}>No data saved yet</Text>
+      )}
+      <Button title="Reload" onPress={load} />
+      <Button title="Clear" color="tomato" onPress={clear} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  head: { fontSize: 24, fontWeight: 'bold' },
+  text: { fontSize: 18 },
+});
+</script>
+
+    <script type="text/plain" id="c17">
+// npx expo install expo-camera
+import React from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+
+export default function App() {
+  const [permission, requestPermission] = useCameraPermissions();
+
+  if (!permission) return <View />;   // still loading
+
+  if (!permission.granted) {
+    return (
+      <View style={s.center}>
+        <Text style={s.text}>We need your permission to use the camera</Text>
+        <Button title="Grant Permission" onPress={requestPermission} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1 }}>
+      <CameraView style={{ flex: 1 }} facing="back" />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20 },
+  text: { fontSize: 16, textAlign: 'center' },
+});
+</script>
+
+    <script type="text/plain" id="c18">
+// npx expo install expo-camera
+import React, { useRef, useState } from 'react';
+import { View, Text, Button, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+
+export default function App() {
+  const [permission, requestPermission] = useCameraPermissions();
+  const [photo, setPhoto] = useState(null);
+  const cameraRef = useRef(null);
+
+  if (!permission) return <View />;
+
+  if (!permission.granted) {
+    return (
+      <View style={s.center}>
+        <Text>Camera permission is required</Text>
+        <Button title="Grant Permission" onPress={requestPermission} />
+      </View>
+    );
+  }
+
+  const takePhoto = async () => {
+    if (cameraRef.current) {
+      const result = await cameraRef.current.takePictureAsync();
+      setPhoto(result.uri);
+    }
+  };
+
+  if (photo) {
+    return (
+      <View style={s.center}>
+        <Image source={{ uri: photo }} style={s.preview} />
+        <Button title="Retake" onPress={() => setPhoto(null)} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1 }}>
+      <CameraView style={{ flex: 1 }} facing="back" ref={cameraRef} />
+      <TouchableOpacity style={s.capture} onPress={takePhoto}>
+        <Text style={{ fontWeight: 'bold' }}>CAPTURE</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  preview: { width: 300, height: 400, borderRadius: 10 },
+  capture: { position: 'absolute', bottom: 40, alignSelf: 'center', backgroundColor: '#fff', paddingVertical: 14, paddingHorizontal: 30, borderRadius: 30 },
+});
+</script>
+
+    <script>
+        (function () {
+            var topics = [
+                ["Student Profile Screen", "Develop a Student Profile screen using React Native components such as View, Text, and Image."],
+                ["Reusable Component with Props", "Create a reusable React Native component and pass student information using props."],
+                ["Attendance Counter (useState)", "Implement state management using useState to display and update a student's attendance count."],
+                ["TextInput and Button", "Create a simple interactive application using TextInput, buttons, and state to accept and display user input."],
+                ["Dynamic Course List (ScrollView)", "Develop a dynamic course list using ScrollView and JavaScript array methods."],
+                ["Course Attendance App", "Create a course attendance application with an interactive button to increment attendance."],
+                ["Bottom Tab Navigator", "Implement screen navigation using React Navigation and a Bottom Tab Navigator."],
+                ["Two-Screen Navigation", "Develop a mobile application with two screens and navigate between them using React Navigation."],
+                ["Fetch Data from REST API", "Fetch data from a public REST API using JavaScript fetch() and display the response in the application."],
+                ["Display API Records with FlatList", "Retrieve JSON data from an API and display records using FlatList."],
+                ["Fade-In Animation", "Implement a fade-in animation using React Native's Animated API."],
+                ["Animation with Replay Button", "Create an animated user interface with a button that triggers or replays an animation."],
+                ["Posts Titles in FlatList", "Fetch posts from a public REST API and display their titles in a FlatList."],
+                ["Loading and Error Handling", "Fetch API data and implement loading and error handling while displaying the results."],
+                ["Store Preferences (AsyncStorage)", "Store user preferences locally using AsyncStorage."],
+                ["Retrieve Stored Data (AsyncStorage)", "Retrieve previously stored user data from AsyncStorage and display it in the application."],
+                ["Camera Permission (Expo Camera)", "Access the device camera by requesting the appropriate permission using Expo Camera."],
+                ["Capture and Display Photo", "Capture a photograph using the device camera and display the captured image in the application."]
+            ];
+
+            var list = document.getElementById("topicList");
+            var content = document.getElementById("content");
+            var welcome = document.getElementById("welcome");
+            var toast = document.getElementById("toast");
+
+            function showToast(msg) {
+                toast.innerText = msg;
+                toast.classList.add("show");
+                setTimeout(function () { toast.classList.remove("show"); }, 1200);
+            }
+
+            function safeCopy(text) {
+                if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+                return new Promise(function (resolve, reject) {
+                    try {
+                        var ta = document.createElement("textarea");
+                        ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+                        document.body.appendChild(ta); ta.select();
+                        var ok = document.execCommand("copy");
+                        document.body.removeChild(ta);
+                        ok ? resolve() : reject("Copy failed");
+                    } catch (e) { reject(e); }
+                });
+            }
+
+            topics.forEach(function (t, i) {
+                var n = i + 1;
+                var li = document.createElement("li");
+                li.textContent = n + ". " + t[0];
+                list.appendChild(li);
+
+                var sec = document.createElement("div");
+                sec.className = "code-section";
+                sec.id = "task" + n;
+                var h1 = document.createElement("h1"); h1.textContent = "Task " + n + ": " + t[0];
+                var p = document.createElement("p"); p.textContent = t[1];
+                var wrap = document.createElement("div"); wrap.className = "code-wrapper";
+                var pre = document.createElement("pre");
+                var code = document.createElement("code");
+                code.textContent = document.getElementById("c" + n).textContent.trim();
+                pre.appendChild(code);
+                var btn = document.createElement("button");
+                btn.className = "copy-btn"; btn.textContent = "Copy";
+                btn.addEventListener("click", function () {
+                    safeCopy(code.textContent).then(function () {
+                        btn.textContent = "Copied!"; btn.style.background = "#27ae60";
+                        showToast("Code Copied!");
+                        setTimeout(function () { btn.textContent = "Copy"; btn.style.background = ""; }, 1200);
+                    });
+                });
+                wrap.appendChild(pre); wrap.appendChild(btn);
+                sec.appendChild(h1); sec.appendChild(p); sec.appendChild(wrap);
+                content.appendChild(sec);
+
+                li.addEventListener("click", function () {
+                    document.querySelectorAll("#topicList li").forEach(function (el) { el.classList.remove("active"); });
+                    document.querySelectorAll(".code-section").forEach(function (el) { el.classList.remove("active"); });
+                    li.classList.add("active");
+                    welcome.style.display = "none";
+                    sec.classList.add("active");
+                    safeCopy(code.textContent).then(function () { showToast("Code Auto-Copied!"); }, function () { });
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
